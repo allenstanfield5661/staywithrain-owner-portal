@@ -1,5 +1,5 @@
 import { readdir, readFile } from "node:fs/promises";
-import { PGlite } from "@electric-sql/pglite";
+import type { PGlite } from "@electric-sql/pglite";
 import { Pool } from "pg";
 
 const databaseUrl = process.env.DATABASE_URL?.trim() ?? "";
@@ -24,7 +24,8 @@ export async function sql<T = Record<string, unknown>>(text: string, params: unk
 }
 
 async function startLocal(): Promise<PGlite> {
-  const db = new PGlite(process.env.NODE_ENV === "production" ? undefined : ".pglite");
+  const { PGlite: LocalDb } = await import("@electric-sql/pglite");
+  const db = new LocalDb(process.env.NODE_ENV === "production" ? undefined : ".pglite");
   try {
     await db.exec("create table if not exists schema_migrations (name text primary key)");
     const done = new Set(

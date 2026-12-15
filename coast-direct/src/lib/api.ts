@@ -12,7 +12,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
     throw new Error(
       res.status === 401 || res.status === 403
         ? "You are signed out. Reload the page and sign in again."
-        : "The server did not answer as expected. Try again in a moment.",
+        : `The server did not answer as expected (code ${res.status}). Try again in a moment.`,
     );
   }
   const data = (await res.json()) as T & { error?: string; message?: string };
