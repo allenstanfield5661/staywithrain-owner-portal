@@ -39,7 +39,7 @@ export function App() {
   return (
     <div className="app">
       <div className="sample-banner" role="note">
-        Early preview. Every listing shown here is sample data with made-up hosts and listing numbers.
+        Early preview. Only homes you verify appear here, and nothing is shown as verified until a person confirms it.
       </div>
       <header className="site-header">
         <a className="brand" href="#/find" aria-label="Coast Direct home">

@@ -2,21 +2,23 @@
   "name": "coast-direct",
   "version": "0.1.0",
   "private": true,
-  "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 5174",
-    "build": "tsc --noEmit && vite build",
+    "build": "vite build && node scripts/migrate.mjs",
     "preview": "vite preview --host 0.0.0.0 --port 5174",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "find-direct": "tsx tools/find-direct.ts"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "pg": "^8.23.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^5.0.0",

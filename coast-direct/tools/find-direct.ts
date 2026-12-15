@@ -9,38 +9,14 @@
  * bedrooms) come from your CSV, copied from pages you opened yourself.
  */
 import { readFileSync, writeFileSync } from "node:fs";
-import type { Candidate } from "../src/lib/directMatch";
+import { getSearch } from "../server/search";
 import { findDirect, type SearchFn } from "../src/lib/finder";
 import { DEFAULT_SETTINGS, prospectsFromCsv, prospectsToCsv } from "../src/lib/prospects";
 
 function makeSearch(): SearchFn {
-  const brave = process.env.BRAVE_API_KEY;
-  const serper = process.env.SERPER_API_KEY;
-
-  if (brave) {
-    return async (query) => {
-      const url = `https://api.search.brave.com/res/v1/web/search?q=${encodeURIComponent(query)}&count=10&country=us`;
-      const res = await fetch(url, { headers: { Accept: "application/json", "X-Subscription-Token": brave } });
-      if (!res.ok) throw new Error(`Brave search failed: ${res.status}`);
-      const json = (await res.json()) as { web?: { results?: { title: string; url: string; description?: string }[] } };
-      return (json.web?.results ?? []).map<Candidate>((r) => ({ title: r.title, url: r.url, snippet: r.description }));
-    };
-  }
-
-  if (serper) {
-    return async (query) => {
-      const res = await fetch("https://google.serper.dev/search", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-API-KEY": serper },
-        body: JSON.stringify({ q: query, num: 10, gl: "us" }),
-      });
-      if (!res.ok) throw new Error(`Serper search failed: ${res.status}`);
-      const json = (await res.json()) as { organic?: { title: string; link: string; snippet?: string }[] };
-      return (json.organic ?? []).map<Candidate>((r) => ({ title: r.title, url: r.link, snippet: r.snippet }));
-    };
-  }
-
-  throw new Error("Set BRAVE_API_KEY or SERPER_API_KEY to choose a search provider.");
+  const search = getSearch();
+  if (!search) throw new Error("Set BRAVE_API_KEY or SERPER_API_KEY to choose a search provider.");
+  return search;
 }
 
 async function main() {

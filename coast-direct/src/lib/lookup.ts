@@ -1,36 +1,4 @@
-import { PROPERTIES, type Property } from "../data/listings";
-import { parseListingUrl, type ParseFailure, type Platform } from "./parseListingUrl";
-
-export type LookupResult =
-  | { kind: "verified"; property: Property; platform: Platform }
-  | { kind: "pending"; property: Property; platform: Platform }
-  | { kind: "not-found"; platform: Platform; reference: string }
-  | { kind: "error"; reason: ParseFailure };
-
-export function lookupListing(input: string, properties: Property[] = PROPERTIES): LookupResult {
-  const parsed = parseListingUrl(input);
-  if (!parsed.ok) return { kind: "error", reason: parsed.reason };
-
-  const match = properties.find((property) => {
-    if (parsed.id !== undefined) {
-      return property[parsed.platform]?.id === parsed.id;
-    }
-    return property.airbnb?.slug === parsed.slug;
-  });
-
-  if (!match) {
-    return {
-      kind: "not-found",
-      platform: parsed.platform,
-      reference: parsed.id ?? parsed.slug,
-    };
-  }
-
-  const hasDirect = match.verification.status === "verified" && Boolean(match.direct);
-  return hasDirect
-    ? { kind: "verified", property: match, platform: parsed.platform }
-    : { kind: "pending", property: match, platform: parsed.platform };
-}
+import type { Platform } from "./parseListingUrl";
 
 export function platformLabel(platform: Platform): string {
   return platform === "airbnb" ? "Airbnb" : "Vrbo";

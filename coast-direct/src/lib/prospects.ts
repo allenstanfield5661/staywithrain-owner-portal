@@ -1,4 +1,5 @@
 import { calculateSavings, VERIFICATION_FEE_PER_DOOR, formatMoney } from "./savings";
+import { safeHttpUrl } from "./url";
 
 export type ProspectStatus = "unchecked" | "matched" | "possible" | "none" | "skip";
 
@@ -191,7 +192,7 @@ export function prospectsFromCsv(text: string): Prospect[] {
     const status = VALID_STATUS.includes(draft.status as ProspectStatus) ? (draft.status as ProspectStatus) : "unchecked";
     out.push({
       id: `row-${Date.now().toString(36)}-${index}`,
-      url: draft.url ?? "",
+      url: safeHttpUrl(draft.url) ?? "",
       title: draft.title || draft.url || "Untitled listing",
       town: draft.town ?? "",
       bedrooms: draft.bedrooms ? Number(draft.bedrooms) || undefined : undefined,
@@ -199,7 +200,7 @@ export function prospectsFromCsv(text: string): Prospect[] {
       hostName: draft.hostName || undefined,
       groupName: draft.groupName || undefined,
       status,
-      directUrl: draft.directUrl || undefined,
+      directUrl: safeHttpUrl(draft.directUrl),
       notes: draft.notes || undefined,
     });
   });

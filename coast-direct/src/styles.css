@@ -210,3 +210,13 @@ textarea { width: 100%; font: inherit; font-size: 0.92rem; padding: 0.65rem 0.8r
 .pitch { border-top: 1px dashed var(--line); margin-top: 0.5rem; padding-top: 1rem; display: grid; gap: 0.6rem; }
 .pitch textarea { margin: 0; }
 .muted-light a { color: #8fb3b3; }
+
+.hero-note { margin-top: 0.9rem; font-size: 0.9rem; color: #f6d6c6; }
+.candidates { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.75rem; }
+.candidate { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 12px; padding: 0.8rem 1rem; background: #fff; }
+.candidate.primary { border: 2px solid var(--gulf); background: var(--foam); }
+.candidate-title { font-weight: 600; margin: 0 0 0.15rem; }
+.candidate-actions { display: flex; gap: 0.5rem; align-items: flex-start; flex-wrap: wrap; }
+.candidate-below { flex-basis: 100%; }
+.candidate-below .verify-form { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; margin-top: 0.25rem; }
+.verify-form { display: grid; gap: 0.8rem; margin-top: 1rem; }
