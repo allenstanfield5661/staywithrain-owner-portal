@@ -44,6 +44,7 @@ export async function POST(request: Request) {
     notes: text(body.notes, 500),
     verifiedBy: identity.sub,
   });
+  if (!record) return json({ error: "Another reviewer already verified this home, so only they can change it." }, 409);
   return json({ record }, 201);
 }
 
@@ -53,6 +54,6 @@ export async function DELETE(request: Request) {
 
   const id = Number(new URL(request.url).searchParams.get("id"));
   if (!Number.isInteger(id) || id <= 0) return json({ error: "Missing listing id." }, 400);
-  const removed = await removeVerified(id);
+  const removed = await removeVerified(id, identity.sub);
   return json({ removed }, removed ? 200 : 404);
 }

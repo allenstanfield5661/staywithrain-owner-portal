@@ -63,8 +63,11 @@ function VerifiedCard({ record, onRemoved }: { record: VerifiedRecord; onRemoved
     if (!confirm("Remove this verification?")) return;
     setBusy(true);
     try {
-      await api.remove(record.id);
-      onRemoved();
+      const { removed } = await api.remove(record.id);
+      if (removed) onRemoved();
+      else alert("Only the person who verified this home can remove it.");
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Could not remove it. Try again.");
     } finally {
       setBusy(false);
     }

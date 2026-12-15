@@ -57,7 +57,8 @@ export interface NewVerification {
   verifiedBy: string;
 }
 
-export async function saveVerified(input: NewVerification): Promise<VerifiedRecord> {
+/** Saves a verification. Returns undefined when another viewer already owns the record for this home. */
+export async function saveVerified(input: NewVerification): Promise<VerifiedRecord | undefined> {
   const rows = await sql<Row>(
     `insert into verified_listings (platform, listing_ref, listing_url, title, town, direct_url, method, notes, verified_by)
      values ($1, $2, $3, $4, $5, $6, $7, $8, $9)
@@ -68,8 +69,8 @@ export async function saveVerified(input: NewVerification): Promise<VerifiedReco
        direct_url = excluded.direct_url,
        method = excluded.method,
        notes = excluded.notes,
-       verified_by = excluded.verified_by,
        verified_at = now()
+     where verified_listings.verified_by = excluded.verified_by
      returning ${COLUMNS}`,
     [
       input.platform,
@@ -83,10 +84,14 @@ export async function saveVerified(input: NewVerification): Promise<VerifiedReco
       input.verifiedBy,
     ],
   );
-  return toRecord(rows[0]);
+  return rows[0] ? toRecord(rows[0]) : undefined;
 }
 
-export async function removeVerified(id: number): Promise<boolean> {
-  const rows = await sql<{ id: number }>("delete from verified_listings where id = $1 returning id", [id]);
+/** Removes a verification only when the given viewer created it. */
+export async function removeVerified(id: number, viewer: string): Promise<boolean> {
+  const rows = await sql<{ id: number }>(
+    "delete from verified_listings where id = $1 and verified_by = $2 returning id",
+    [id, viewer],
+  );
   return rows.length > 0;
 }
