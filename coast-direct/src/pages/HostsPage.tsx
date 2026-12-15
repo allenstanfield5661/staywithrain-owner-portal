@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { TOWNS } from "../data/listings";
+import { TOWNS } from "../data/towns";
 import { verificationCode } from "../lib/lookup";
 import { parseListingUrl } from "../lib/parseListingUrl";
 import { VERIFICATION_FEE_PER_DOOR, formatMoney } from "../lib/savings";

@@ -23,7 +23,8 @@ function toUrl(input: string): URL | null {
     ? trimmed
     : `https://${trimmed}`;
   try {
-    return new URL(withProtocol);
+    const url = new URL(withProtocol);
+    return url.protocol === "http:" || url.protocol === "https:" ? url : null;
   } catch {
     return null;
   }

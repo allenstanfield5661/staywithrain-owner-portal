@@ -13,9 +13,9 @@ import {
   type ProspectStatus,
 } from "../lib/prospects";
 import { parseListingUrl } from "../lib/parseListingUrl";
+import { loadProspects, PROSPECT_STORAGE_KEY } from "../lib/prospectStore";
 import { formatMoney } from "../lib/savings";
-
-const STORAGE_KEY = "coast-direct:prospector";
+import { safeHttpUrl } from "../lib/url";
 
 const STATUS_LABEL: Record<ProspectStatus, string> = {
   unchecked: "Not checked",
@@ -25,26 +25,8 @@ const STATUS_LABEL: Record<ProspectStatus, string> = {
   skip: "Skip",
 };
 
-interface Stored {
-  prospects: Prospect[];
-  settings: ProspectSettings;
-}
-
-function load(): Stored {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<Stored>;
-      return {
-        prospects: parsed.prospects ?? [],
-        settings: { ...DEFAULT_SETTINGS, ...(parsed.settings ?? {}) },
-      };
-    }
-  } catch {
-    // Fall through to defaults when stored data is unreadable.
-  }
-  return { prospects: [], settings: DEFAULT_SETTINGS };
-}
+type Stored = ReturnType<typeof loadProspects>;
+const load = loadProspects;
 
 function searchLinks(p: Prospect): { label: string; href: string }[] {
   const base = `${p.title.replace(/\s*[-|]\s*(airbnb|vrbo).*$/i, "")} ${p.town}`.trim();
@@ -91,7 +73,7 @@ export function ProspectorPage() {
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ prospects, settings }));
+    localStorage.setItem(PROSPECT_STORAGE_KEY, JSON.stringify({ prospects, settings }));
   }, [prospects, settings]);
 
   const setProspects = (next: Prospect[]) => setState((s) => ({ ...s, prospects: next }));
@@ -265,7 +247,7 @@ export function ProspectorPage() {
                     <p className="town">{p.town || "Town not set"}{doors > 1 ? ` \u00b7 ${doors} homes with this host` : ""}</p>
                     <h3>{p.title}</h3>
                     <p className="small">
-                      <a href={p.url} target="_blank" rel="noopener noreferrer">Open listing</a>
+                      {safeHttpUrl(p.url) ? <a href={safeHttpUrl(p.url)} target="_blank" rel="noopener noreferrer">Open listing</a> : <span className="muted">No valid link</span>}
                       {searchLinks(p).map((l) => (
                         <span key={l.label}> &middot; <a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a></span>
                       ))}
