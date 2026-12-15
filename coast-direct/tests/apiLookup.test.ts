@@ -19,7 +19,9 @@ function serper(answer: (query: string) => Organic[] | number) {
       calls.push(q);
       expect(init.headers["X-API-KEY"]).toBe("test-key");
       const result = answer(q);
-      if (typeof result === "number") return new Response("denied", { status: result });
+      if (typeof result === "number") {
+        return new Response(JSON.stringify({ message: "Unauthorized.", statusCode: result }), { status: result });
+      }
       return new Response(JSON.stringify({ organic: result }), { status: 200, headers: { "content-type": "application/json" } });
     }),
   );
@@ -94,6 +96,7 @@ describe("POST /api/lookup with a search provider", () => {
     expect(body.kind).toBe("error");
     expect(body.message).toMatch(/search service did not accept/i);
     expect(body.message).toMatch(/403/);
+    expect(body.message).toMatch(/Unauthorized/);
     expect(JSON.stringify(body)).not.toContain("test-key");
   });
 });
