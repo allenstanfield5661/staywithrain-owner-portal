@@ -12,6 +12,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "static-drop/**",
+    "coast-direct/**",
     "next-env.d.ts",
   ]),
 ]);
