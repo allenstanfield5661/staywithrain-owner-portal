@@ -181,3 +181,32 @@ input[type="range"] { width: 100%; accent-color: var(--gulf); }
   .calc-layout { grid-template-columns: 1fr; }
   .compare { grid-template-columns: 1fr; }
 }
+
+.content.wide { max-width: 1180px; }
+.eyebrow.dark { color: var(--coral-dark); margin-bottom: 0.25rem; }
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin: 1.25rem 0; }
+.stat { display: grid; gap: 0.15rem; padding: 0.9rem 1.1rem; }
+.stat strong { font-family: "Iowan Old Style", Georgia, serif; font-size: 1.7rem; line-height: 1.1; }
+.stat span { color: var(--muted); font-size: 0.82rem; }
+.stat.lead { border: 2px solid var(--coral); }
+.two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem; align-items: start; }
+.quick-add { display: grid; gap: 0.8rem; margin-bottom: 0.8rem; }
+.import { margin: 0.5rem 0; }
+.import summary { cursor: pointer; font-weight: 600; color: var(--gulf); }
+textarea { width: 100%; font: inherit; font-size: 0.92rem; padding: 0.65rem 0.8rem; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); margin: 0.5rem 0; }
+.button:disabled { opacity: 0.45; cursor: not-allowed; }
+.prospect-list { display: grid; gap: 1rem; }
+.prospect { border-left: 6px solid var(--line); }
+.prospect.status-none { border-left-color: var(--coral); }
+.prospect.status-possible { border-left-color: #d9a441; }
+.prospect.status-matched { border-left-color: var(--gulf); }
+.prospect-main { display: flex; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
+.prospect-money { text-align: right; display: grid; gap: 0.1rem; }
+.prospect-money strong { font-family: "Iowan Old Style", Georgia, serif; font-size: 1.6rem; color: var(--deep); }
+.prospect-controls { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-top: 0.75rem; }
+.prospect-controls .field { min-width: 150px; }
+.prospect-controls .grow { flex: 1 1 260px; }
+.prospect-controls .narrow { max-width: 130px; min-width: 100px; }
+.pitch { border-top: 1px dashed var(--line); margin-top: 0.5rem; padding-top: 1rem; display: grid; gap: 0.6rem; }
+.pitch textarea { margin: 0; }
+.muted-light a { color: #8fb3b3; }

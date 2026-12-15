@@ -20,9 +20,27 @@ npm run build    # typecheck and production build in dist/
 - **Savings calculator** (`#/calculator`): per booking and per year, with the $25 per door verification fee, an editable platform fee, and a guest-share slider.
 - **For hosts** (`#/hosts`): free listing versus verified tier, how verification works, and a claim form that issues a demo code.
 
+## Prospecting tool (internal)
+
+`#/prospector` finds homes with no direct booking site and turns them into leads for a direct booking page.
+
+1. Add listings by link, or import a CSV (`url,title,town,bedrooms,nightly_rate,host_name,group`).
+2. Check each one with the search links, or run the batch finder below, then set its status and paste any direct page found.
+3. Leads are ranked by estimated yearly net savings. Each has a savings breakdown and a draft message (estimates only, no guarantees). Homes sharing a group label are counted as one operator.
+4. Everything is stored in the browser. Export to CSV at any time.
+
+Batch finder, which only calls a search API and never fetches Airbnb or Vrbo pages:
+
+```bash
+BRAVE_API_KEY=... npm run find-direct -- listings.csv --out results.csv
+# or SERPER_API_KEY=...
+```
+
+Matching rules are in `src/lib/directMatch.ts`: platforms and aggregators are ignored, and a result scores on repeated listing name, town, bedrooms, booking-engine hints and book-direct wording. Scores of 70 or more are "matched", 45 to 69 "possible", and below that "none". Results from a first hand-run pilot are in `docs/pilot-2026-12-14.md`.
+
 ## Important limits of this preview
 
-- All listings in `src/data/listings.ts` are **made-up sample records** (`sample: true`) with `example.com` booking links. Nothing here is a real Gulf Coast listing, and no real business is shown as verified.
+- The pilot listings in `src/data/pilot.ts` are real public listings used only by the internal prospecting tool. All listings in `src/data/listings.ts`, which the public pages use, are **made-up sample records** (`sample: true`) with `example.com` booking links. Nothing here is a real Gulf Coast listing, and no real business is shown as verified.
 - Claim and notify forms save to the browser's `localStorage` only. There is no backend, email, payment, or admin review yet.
 - `verificationCode()` in `src/lib/lookup.ts` is derivable from the listing link, so it proves nothing. A real launch needs random, single-use codes generated and stored server-side, and a check that the code appears in the live listing description.
 - The lookup is by listing number only. It never scrapes Airbnb or Vrbo and never guesses a match.

@@ -3,8 +3,9 @@ import { BrowsePage } from "./pages/BrowsePage";
 import { CalculatorPage } from "./pages/CalculatorPage";
 import { FindPage } from "./pages/FindPage";
 import { HostsPage } from "./pages/HostsPage";
+import { ProspectorPage } from "./pages/ProspectorPage";
 
-export type Route = "find" | "browse" | "calculator" | "hosts";
+export type Route = "find" | "browse" | "calculator" | "hosts" | "prospector";
 
 const ROUTES: { id: Route; label: string }[] = [
   { id: "find", label: "Find direct" },
@@ -15,6 +16,7 @@ const ROUTES: { id: Route; label: string }[] = [
 
 function routeFromHash(): Route {
   const raw = window.location.hash.replace(/^#\/?/, "").split(/[?]/)[0];
+  if (raw === "prospector") return "prospector";
   return ROUTES.some((r) => r.id === raw) ? (raw as Route) : "find";
 }
 
@@ -67,6 +69,7 @@ export function App() {
         {route === "browse" && <BrowsePage />}
         {route === "calculator" && <CalculatorPage />}
         {route === "hosts" && <HostsPage />}
+        {route === "prospector" && <ProspectorPage />}
       </main>
 
       <footer className="site-footer">
@@ -79,6 +82,9 @@ export function App() {
           verification rules and are never ranked or highlighted above any other host.
         </p>
         <p>Savings shown are estimates. Check your own payout statements and booking totals before you decide.</p>
+        <p className="muted-light">
+          <a href="#/prospector">Internal: prospecting tool</a>
+        </p>
       </footer>
     </div>
   );
