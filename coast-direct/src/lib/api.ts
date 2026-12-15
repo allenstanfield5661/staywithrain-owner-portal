@@ -1,4 +1,4 @@
-import type { LookupResponse, StatusResponse, VerifiedRecord } from "./apiTypes";
+import type { LookupWithTrace, SearchTestResponse, StatusResponse, VerifiedRecord } from "./apiTypes";
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -16,7 +16,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
     );
   }
   const data = (await res.json()) as T & { error?: string; message?: string };
-  if (!res.ok && !("kind" in (data as object))) {
+  if (!res.ok && !("kind" in (data as object)) && !("configured" in (data as object))) {
     throw new Error(data.error ?? data.message ?? "Something went wrong. Try again.");
   }
   return data;
@@ -25,7 +25,8 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   status: () => call<StatusResponse>("/api/status"),
   lookup: (body: { url: string; title?: string; town?: string }) =>
-    call<LookupResponse>("/api/lookup", { method: "POST", body: JSON.stringify(body) }),
+    call<LookupWithTrace>("/api/lookup", { method: "POST", body: JSON.stringify(body) }),
+  searchTest: () => call<SearchTestResponse>("/api/search-test", { method: "POST", body: "{}" }),
   listings: () => call<{ listings: VerifiedRecord[] }>("/api/listings"),
   verify: (body: {
     url: string;

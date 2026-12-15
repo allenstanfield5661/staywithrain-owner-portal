@@ -220,3 +220,12 @@ textarea { width: 100%; font: inherit; font-size: 0.92rem; padding: 0.65rem 0.8r
 .candidate-below { flex-basis: 100%; }
 .candidate-below .verify-form { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; margin-top: 0.25rem; }
 .verify-form { display: grid; gap: 0.8rem; margin-top: 1rem; }
+
+.link-button { background: none; border: none; color: #fff; text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }
+.link-button:disabled { opacity: 0.6; cursor: wait; }
+.check-ok { color: #c8f1d0; }
+.check-bad { color: #ffd0c0; }
+.trace { margin: -1rem 0 2rem; font-size: 0.88rem; color: var(--muted); }
+.trace summary { cursor: pointer; }
+.trace ul { margin: 0.5rem 0 0; padding-left: 1.1rem; }
+.trace code { background: #efe8da; border-radius: 4px; padding: 0 0.3rem; word-break: break-all; }

@@ -23,11 +23,13 @@ function refMatches(platform: Platform, ref: string, url: string): boolean {
   return new RegExp(`vrbo\\.com/(?:[a-z-]+/[a-z-]+/)?p?${ref}(?:ha|vb)?(?:[/?#]|$)`).test(lower);
 }
 
-function resolveQuery(platform: Platform, ref: string): string {
+function resolveQueries(platform: Platform, ref: string): string[] {
   if (platform === "airbnb") {
-    return /^\d+$/.test(ref) ? `site:airbnb.com/rooms/${ref}` : `site:airbnb.com/h/${ref}`;
+    return /^\d+$/.test(ref)
+      ? [`site:airbnb.com/rooms/${ref}`, `airbnb.com/rooms/${ref}`, `"airbnb.com/rooms/${ref}"`]
+      : [`site:airbnb.com/h/${ref}`, `airbnb.com/h/${ref}`];
   }
-  return `site:vrbo.com/${ref}`;
+  return [`site:vrbo.com/${ref}`, `vrbo.com/${ref}`];
 }
 
 /** Looks the listing up in search results only. It never requests the Airbnb or Vrbo page itself. */
@@ -36,8 +38,12 @@ export async function resolveListing(
   ref: string,
   search: SearchFn,
 ): Promise<{ listing: ListingSummary; state?: string } | undefined> {
-  const results: Candidate[] = await search(resolveQuery(platform, ref)).catch(() => []);
-  const hit = results.find((r) => refMatches(platform, ref, r.url));
+  let hit: Candidate | undefined;
+  for (const query of resolveQueries(platform, ref)) {
+    const results: Candidate[] = await search(query).catch(() => []);
+    hit = results.find((r) => refMatches(platform, ref, r.url));
+    if (hit) break;
+  }
   if (!hit) return undefined;
   const facts = parsePlatformTitle(platform, hit.title, hit.snippet);
   if (!facts) return undefined;
