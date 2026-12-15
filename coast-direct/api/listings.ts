@@ -1,17 +1,17 @@
 import { requireIdentity } from "../cursor/identity";
-import { json, readJson, text } from "../server/http";
+import { guarded, json, readJson, text } from "../server/http";
 import { listVerified, removeVerified, saveVerified } from "../server/store";
 import { isPlatformOrAggregator } from "../src/lib/directMatch";
 import { parseListingUrl } from "../src/lib/parseListingUrl";
 import { safeHttpUrl } from "../src/lib/url";
 
-export async function GET(request: Request) {
+export const GET = guarded(async (request: Request) => {
   const identity = await requireIdentity(request);
   if (identity instanceof Response) return identity;
   return json({ listings: await listVerified() });
-}
+});
 
-export async function POST(request: Request) {
+export const POST = guarded(async (request: Request) => {
   const identity = await requireIdentity(request);
   if (identity instanceof Response) return identity;
 
@@ -46,9 +46,9 @@ export async function POST(request: Request) {
   });
   if (!record) return json({ error: "Another reviewer already verified this home, so only they can change it." }, 409);
   return json({ record }, 201);
-}
+});
 
-export async function DELETE(request: Request) {
+export const DELETE = guarded(async (request: Request) => {
   const identity = await requireIdentity(request);
   if (identity instanceof Response) return identity;
 
@@ -56,4 +56,4 @@ export async function DELETE(request: Request) {
   if (!Number.isInteger(id) || id <= 0) return json({ error: "Missing listing id." }, 400);
   const removed = await removeVerified(id, identity.sub);
   return json({ removed }, removed ? 200 : 404);
-}
+});

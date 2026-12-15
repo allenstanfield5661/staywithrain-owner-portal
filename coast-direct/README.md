@@ -23,7 +23,7 @@ npm run build    # production build in dist/, then database migrations when DATA
   - Listings outside Mississippi are turned away.
 - **Browse stays** (`#/browse`): every verified home from the database, filterable by town. It is empty until you verify some.
 - **Savings calculator** (`#/calculator`) and **For hosts** (`#/hosts`, the claim form here is still a local demo).
-- **Server routes** in `api/`: `lookup` (POST), `listings` (GET, POST, DELETE), `status` (GET). Each requires the signed-in Grok Build viewer. Only the person who verified a home can change or remove that verification. Search is capped at 20 lookups a minute per viewer (per server instance) and at 200 search queries a day per viewer and 500 a day for the whole app, counted in the database (`server/budget.ts`).
+- **Server routes** in `api/` (compiled by the host as CommonJS through `api/tsconfig.json`; keep that file, or the routes fail to load on the host): `lookup` (POST), `listings` (GET, POST, DELETE), `status` (GET). Each requires the signed-in Grok Build viewer. Only the person who verified a home can change or remove that verification. Search is capped at 20 lookups a minute per viewer (per server instance) and at 200 search queries a day per viewer and 500 a day for the whole app, counted in the database (`server/budget.ts`).
 
 ## Search key
 
