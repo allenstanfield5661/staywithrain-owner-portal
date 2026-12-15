@@ -38,6 +38,22 @@ export type LookupResponse =
   | { kind: "search-unavailable"; platform: Platform; reference: string; listing?: ListingSummary }
   | { kind: "error"; message: string };
 
+export interface SearchTraceEntry {
+  query: string;
+  results: number;
+  topHosts: string[];
+  error?: string;
+}
+
+export type LookupWithTrace = LookupResponse & { trace?: SearchTraceEntry[] };
+
+export interface SearchTestResponse {
+  configured: boolean;
+  ok: boolean;
+  results: number;
+  message: string;
+}
+
 export interface StatusResponse {
   searchConfigured: boolean;
   viewerName: string;

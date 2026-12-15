@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { VerifiedBadge } from "../components/VerifiedBadge";
 import { VerifyForm } from "../components/VerifyForm";
 import { api } from "../lib/api";
-import type { LookupResponse, ScoredCandidate, VerifiedRecord } from "../lib/apiTypes";
+import type { LookupWithTrace, ScoredCandidate, SearchTestResponse, SearchTraceEntry, VerifiedRecord } from "../lib/apiTypes";
 import { hostOf } from "../lib/directMatch";
 import { platformLabel } from "../lib/lookup";
 import { appendProspect } from "../lib/prospectStore";
@@ -111,15 +111,32 @@ function VerifiedCard({ record, onRemoved }: { record: VerifiedRecord; onRemoved
   );
 }
 
+function TracePanel({ trace }: { trace?: SearchTraceEntry[] }) {
+  if (!trace || trace.length === 0) return null;
+  return (
+    <details className="trace">
+      <summary>How we searched ({trace.length} search{trace.length === 1 ? "" : "es"})</summary>
+      <ul>
+        {trace.map((t, i) => (
+          <li key={`${t.query}-${i}`}>
+            <code>{t.query}</code>: {t.error ? `failed (${t.error})` : `${t.results} result${t.results === 1 ? "" : "s"}`}
+            {t.topHosts.length > 0 ? ` from ${t.topHosts.join(", ")}` : ""}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 function ResultView({
   result,
   url,
   onResult,
   onRetryWithDetails,
 }: {
-  result: LookupResponse;
+  result: LookupWithTrace;
   url: string;
-  onResult: (r: LookupResponse) => void;
+  onResult: (r: LookupWithTrace) => void;
   onRetryWithDetails: (title: string, town: string) => void;
 }) {
   const [title, setTitle] = useState("");
@@ -321,13 +338,27 @@ function PrimaryCandidate({
 export function FindPage() {
   const [input, setInput] = useState("");
   const [submittedUrl, setSubmittedUrl] = useState("");
-  const [result, setResult] = useState<LookupResponse | null>(null);
+  const [result, setResult] = useState<LookupWithTrace | null>(null);
   const [busy, setBusy] = useState(false);
   const [searchConfigured, setSearchConfigured] = useState<boolean | null>(null);
+  const [testing, setTesting] = useState(false);
+  const [testResult, setTestResult] = useState<SearchTestResponse | null>(null);
 
   useEffect(() => {
     api.status().then((s) => setSearchConfigured(s.searchConfigured)).catch(() => setSearchConfigured(null));
   }, []);
+
+  async function checkSearch() {
+    setTesting(true);
+    setTestResult(null);
+    try {
+      setTestResult(await api.searchTest());
+    } catch (e) {
+      setTestResult({ configured: true, ok: false, results: 0, message: e instanceof Error ? e.message : "The check did not finish." });
+    } finally {
+      setTesting(false);
+    }
+  }
 
   async function run(url: string, details?: { title: string; town: string }) {
     setBusy(true);
@@ -392,6 +423,17 @@ export function FindPage() {
               </button>
             ))}
           </div>
+          <p className="hero-note">
+            <button type="button" className="link-button" onClick={() => void checkSearch()} disabled={testing}>
+              {testing ? "Checking search..." : "Check that search is working"}
+            </button>
+            {testResult ? (
+              <span className={testResult.ok ? "check-ok" : "check-bad"} role="status">
+                {" "}
+                {testResult.message}
+              </span>
+            ) : null}
+          </p>
           {searchConfigured === false ? (
             <p className="hero-note">Live search needs a search key before it can look beyond homes you have verified.</p>
           ) : null}
@@ -412,6 +454,7 @@ export function FindPage() {
             onRetryWithDetails={(title, town) => void run(submittedUrl, { title, town })}
           />
         ) : null}
+        {result ? <TracePanel trace={result.trace} /> : null}
 
         <div className="steps">
           <div>
